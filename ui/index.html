@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Whop Clipper — Content Rewards Studio</title>
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --surface: #12151c;
+      --surface-2: #181c25;
+      --surface-3: #202531;
+      --border: #262c38;
+      --border-soft: #1e232d;
+      --text: #f3f5f8;
+      --text-dim: #9aa3b2;
+      --text-muted: #6b7485;
+      --accent: #ff5c28;
+      --accent-hover: #ff7043;
+      --accent-soft: rgba(255, 92, 40, 0.14);
+      --ok: #2bd47d;
+      --ok-soft: rgba(43, 212, 125, 0.12);
+      --warn: #f5a623;
+      --err: #ff5252;
+      --err-soft: rgba(255, 82, 82, 0.14);
+      --radius: 8px;
+      --radius-sm: 6px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .studio {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* Title Bar */
+    .titlebar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .titlebar-left, .titlebar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 6px;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    select, input, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--font);
+      font-size: 12.5px;
+      min-width: 0;
+      width: 100%;
+      transition: border-color 120ms ease;
+    }
+
+    select { width: auto; max-width: 200px; }
+
+    select:hover, input:hover, textarea:hover { border-color: #3a4254; }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+      white-space: nowrap;
+    }
+
+    button:hover { background: var(--surface-3); border-color: #3c4557; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
+    button.ghost:hover { background: var(--surface-2); color: var(--text); }
+    button.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 4px 9px;
+      border-radius: 4px;
+    }
+    .seg button.active { background: var(--surface-3); color: var(--text); }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .check-pill input { width: auto; margin: 0; accent-color: var(--accent); }
+
+    /* Responsive 3-Pane Workspace */
+    .panes {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(230px, 280px) minmax(260px, 1fr) minmax(250px, 310px);
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+    .pane:last-child { border-right: none; }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 6px 8px 0 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 6px 6px 0 0;
+      background: transparent;
+      padding: 8px 6px;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+    .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface);
+      border-bottom-color: var(--accent);
+    }
+
+    .pane-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .file-item:hover { background: var(--surface-3); border-color: #3a4254; }
+    .file-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+    .file-name {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .dropzone {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--bg);
+      transition: border-color 120ms ease;
+    }
+    .dropzone:hover { border-color: var(--accent); }
+
+    /* Center 9:16 Stage */
+    .preview-pane {
+      background: #07080b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      min-height: 0;
+      min-width: 0;
+      border-right: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .frame-stage {
+      flex: 1 1 0;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .frame-wrap {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .frame-wrap video { width: 100%; height: 100%; object-fit: cover; }
+    .frame-wrap.fit video { object-fit: contain; }
+
+    .safe-zone { position: absolute; inset: 0; pointer-events: none; display: none; }
+    .safe-zone.show { display: block; }
+    .safe-zone::before {
+      content: "9:16 SAFE ZONE";
+      position: absolute;
+      top: 10%; left: 8%; right: 15%; bottom: 22%;
+      border: 1px dashed rgba(255, 92, 40, 0.85);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: rgba(255, 92, 40, 0.95);
+      padding: 6px;
+    }
+
+    .empty-preview {
+      color: var(--text-dim);
+      text-align: center;
+      padding: 20px;
+      font-size: 12.5px;
+      max-width: 240px;
+    }
+
+    /* Bottom Timeline */
+    .timeline {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .tl-bar {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+    }
+
+    .tl-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .tl-tracks {
+      padding: 10px 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .track {
+      height: 28px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .track-range {
+      position: absolute;
+      top: 3px; bottom: 3px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(43, 212, 125, 0.35); background: var(--ok-soft); }
+    .pill.err { color: var(--err); border-color: rgba(255, 82, 82, 0.35); background: var(--err-soft); }
+
+    .status-toast { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+    .status-toast.ok { color: var(--ok); }
+    .status-toast.err { color: var(--err); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--bg);
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      word-break: break-all;
+      display: block;
+      color: var(--text-dim);
+    }
+
+    /* Responsive Breakpoints so shrinking/resizing window never breaks layout */
+    @media (max-width: 980px), (max-height: 600px) {
+      .studio { height: auto; min-height: 100%; }
+      html, body { overflow-y: auto; }
+      .panes { grid-template-columns: 1fr; overflow: visible; }
+      .pane, .preview-pane { border-right: none; border-bottom: 1px solid var(--border); overflow: visible; }
+      .frame-stage { height: 400px; flex: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <span class="logo">Whop Clipper</span>
+        </div>
+        <button type="button" id="new-reel-btn">+ New Reel</button>
+        <select id="reel-select" aria-label="Active reel"></select>
+        <span class="status-toast" id="toast">Ready</span>
+      </div>
+      <div class="titlebar-right">
+        <div class="seg" role="group" aria-label="Export frame rate">
+          <button type="button" class="fps-btn" data-fps="30">30</button>
+          <button type="button" class="fps-btn active" data-fps="60">60</button>
+          <button type="button" class="fps-btn" data-fps="120">120</button>
+        </div>
+        <label class="check-pill">
+          <input type="checkbox" id="burn-captions-chk" /> Burn Captions
+        </label>
+        <button type="button" class="primary" id="export-btn">Export 1080×1920</button>
+        <button type="button" class="ghost" id="cleanup-btn">Clean up</button>
+      </div>
+    </header>
+
+    <div class="panes">
+      <!-- Left: Media / Clips / Info / Campaigns -->
+      <aside class="pane">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="media">Media</button>
+          <button type="button" class="tab-btn" data-tab="clips">Clips</button>
+          <button type="button" class="tab-btn" data-tab="info">Brief</button>
+          <button type="button" class="tab-btn" data-tab="campaigns">Campaigns</button>
+        </div>
+
+        <div class="pane-body" id="tab-media">
+          <form id="import-url-form" style="display:flex;gap:6px;">
+            <input name="url" type="url" placeholder="Paste video URL (yt-dlp)" required style="flex:1;min-width:0;" />
+            <button type="submit" class="primary">Import</button>
+          </form>
+          <div id="dropzone" class="dropzone">
+            Drop MP4/MOV here or <span style="color:var(--accent);font-weight:600;">browse local file</span>
+            <input id="file-upload-input" type="file" accept="video/*,audio/*" style="display:none;" />
+          </div>
+          <button type="button" id="open-ref-btn">Open Reference Folder</button>
+          <div class="section-title">Source Media</div>
+          <div id="media-list" style="display:grid;gap:6px;"></div>
+        </div>
+
+        <div class="pane-body" id="tab-clips" style="display:none;">
+          <div class="section-title">
+            <span>Cut Clips</span>
+            <button type="button" id="join-clips-btn">Join Selected</button>
+          </div>
+          <div id="clips-list" style="display:grid;gap:6px;"></div>
+          <div class="section-title" style="margin-top:6px;">Exports (1080×1920 · -14 LUFS)</div>
+          <div id="outputs-list" style="display:grid;gap:6px;"></div>
+        </div>
+
+        <div class="pane-body" id="tab-info" style="display:none;">
+          <div class="section-title">Campaign Brief</div>
+          <textarea id="brief-text" rows="7" placeholder="Paste Whop Content Rewards campaign rules here..."></textarea>
+          <button type="button" id="save-brief-btn" class="primary">Save Brief</button>
+          <div class="section-title" style="margin-top:6px;">Compliance Check</div>
+          <input id="chk-caption" placeholder="Caption (#tag @mention)" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input id="chk-tag" value="#clipping" placeholder="#hashtag" />
+            <input id="chk-mention" value="@creator" placeholder="@mention" />
+          </div>
+          <button type="button" id="validate-brief-btn">Validate Brief</button>
+          <div id="brief-status"></div>
+        </div>
+
+        <div class="pane-body" id="tab-campaigns" style="display:none;">
+          <div class="section-title">
+            <span>Content Rewards</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" id="fetch-campaigns-btn">Fetch</button>
+              <button type="button" id="seed-campaigns-btn">Demo</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input id="flt-cpm" type="number" step="0.1" placeholder="Min CPM ($)" />
+            <input id="flt-platform" placeholder="Platform" />
+          </div>
+          <div id="campaigns-list" style="display:grid;gap:8px;"></div>
+        </div>
+      </aside>
+
+      <!-- Center: 9:16 Stage -->
+      <section class="preview-pane">
+        <div class="preview-toolbar">
+          <div style="display:flex;gap:8px;align-items:center;min-width:0;">
+            <button type="button" id="play-btn">Play / Pause</button>
+            <span class="pill" id="active-file-pill" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">No media</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="safe-zone-btn">Safe Zone</button>
+            <div class="seg">
+              <button type="button" class="fit-btn active" data-fit="fill">Fill</button>
+              <button type="button" class="fit-btn" data-fit="fit">Fit</button>
+              <button type="button" class="fit-btn" data-fit="smart">Smart</button>
+            </div>
+          </div>
+        </div>
+        <div class="frame-stage">
+          <div class="frame-wrap" id="frame-wrap">
+            <video id="preview-video" controls style="display:none;"></video>
+            <div id="empty-preview" class="empty-preview">
+              Select a video in <strong>Media</strong> or <strong>Clips</strong> to preview in 9:16 (1080×1920).
+            </div>
+            <div class="safe-zone" id="safe-zone"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Queue, Hooks, Estimator, n8n -->
+      <aside class="pane">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" style="cursor:default;">Dispatch &amp; n8n</button>
+        </div>
+        <div class="pane-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="pill" id="health-pill">Checking...</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="dispatch-dry-btn">Dry Run</button>
+              <button type="button" class="primary" id="dispatch-live-btn">Dispatch</button>
+            </div>
+          </div>
+
+          <form id="add-job-form" class="card">
+            <div class="section-title">Queue Submission</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input name="clip_id" required placeholder="clip_id" />
+              <input name="account_id" required placeholder="account_id" />
+            </div>
+            <input name="campaign_id" required placeholder="campaign_id" />
+            <input name="clip_url" type="url" required placeholder="Posted TikTok/Shorts/Reels URL" />
+            <button type="submit" class="primary">Add to Queue</button>
+          </form>
+
+          <div class="section-title">
+            <span>Pending Queue (<span id="q-count">0</span>)</span>
+          </div>
+          <div id="queue-list" style="display:grid;gap:6px;"></div>
+
+          <div class="section-title">
+            <span>Receipts (<span id="r-count">0</span>)</span>
+            <a href="http://127.0.0.1:8787/api/receipts.csv" download="whop_receipts.csv" style="font-size:11px;color:var(--accent);text-decoration:none;">Export CSV</a>
+          </div>
+          <div id="receipts-list" style="display:grid;gap:6px;"></div>
+
+          <div class="section-title">Hook Candidates</div>
+          <div id="hooks-list" style="display:grid;gap:6px;"></div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>Net Payout (after 10% fee)</span>
+              <span class="pill ok" id="est-net">$180.00 net</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input id="est-views" type="number" value="100000" placeholder="Views" />
+              <input id="est-cpm" type="number" step="0.1" value="2.0" placeholder="CPM $" />
+            </div>
+          </div>
+
+          <div class="section-title">n8n Webhook</div>
+          <code>POST http://127.0.0.1:8787/api/n8n/webhook</code>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Timeline -->
+    <footer class="timeline">
+      <div class="tl-bar">
+        <div class="tl-group">
+          <strong style="font-size:12px;">Timeline</strong>
+          <span class="pill" id="range-pill">0.0s – 15.0s</span>
+          <button type="button" id="mark-in-btn">Mark In</button>
+          <button type="button" id="mark-out-btn">Mark Out</button>
+          <button type="button" id="cut-clip-btn" class="primary">Cut Clip</button>
+          <button type="button" id="transcribe-btn">Transcribe</button>
+          <button type="button" id="find-hooks-btn">Find Hooks</button>
+          <button type="button" id="send-range-btn">Send to Queue</button>
+        </div>
+        <div class="tl-group">
+          <span style="color:var(--text-dim);font-size:11px;">Zoom <span id="zoom-val">48</span> px/s</span>
+          <button type="button" id="zoom-out-btn">-</button>
+          <button type="button" id="zoom-in-btn">+</button>
+        </div>
+      </div>
+      <div class="tl-tracks">
+        <div class="track" id="track-source">SOURCE</div>
+        <div class="track" id="track-captions">CAPTIONS (Click Transcribe)</div>
+        <div class="track" id="track-clips">
+          CLIPS
+          <div class="track-range" id="track-range" style="left:10%;width:22%;"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8787';
+    let activeReel = 'default-reel';
+    let activeFile = null;
+    let activeKind = 'media';
+    let exportFps = 60;
+    let fitMode = 'fill';
+    let zoomPx = 48;
+    let inSec = 0;
+    let outSec = 15;
+
+    function toast(msg, kind = '') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `status-toast ${kind}`;
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(`${API_BASE}${path}`, opts);
+      if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function refreshReels() {
+      const reels = await api('/api/reels');
+      const sel = document.getElementById('reel-select');
+      if (!reels.includes(activeReel) && reels.length) activeReel = reels[0];
+      sel.innerHTML = reels.map(r => `<option value="${r}" ${r === activeReel ? 'selected' : ''}>${r}</option>`).join('');
+      await loadReel(activeReel);
+    }
+
+    async function loadReel(name) {
+      activeReel = name;
+      const data = await api(`/api/reels/${encodeURIComponent(name)}`);
+      document.getElementById('brief-text').value = data.brief_text || '';
+
+      const mList = document.getElementById('media-list');
+      mList.innerHTML = data.media_files.length
+        ? data.media_files.map(f => `<div class="file-item ${activeFile === f && activeKind === 'media' ? 'selected' : ''}" data-kind="media" data-file="${f}"><span class="file-name">${f}</span><button type="button" class="ghost del-btn" data-kind="media" data-file="${f}" title="Delete">×</button></div>`).join('')
+        : '<div style="color:var(--text-muted);font-size:12px;">No media yet. Import a URL or drop a file above.</div>';
+
+      const cList = document.getElementById('clips-list');
+      cList.innerHTML = data.clip_files.length
+        ? data.clip_files.map(f => `<div class="file-item ${activeFile === f && activeKind === 'clips' ? 'selected' : ''}" data-kind="clips" data-file="${f}"><label style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer;"><input type="checkbox" class="clip-chk" value="${f}" style="width:auto;" /><span class="file-name">${f}</span></label><button type="button" class="ghost del-btn" data-kind="clips" data-file="${f}" title="Delete">×</button></div>`).join('')
+        : '<div style="color:var(--text-muted);font-size:12px;">No clips cut yet.</div>';
+
+      const oList = document.getElementById('outputs-list');
+      oList.innerHTML = data.output_files.map(f => `<div class="file-item ${activeFile === f && activeKind === 'output' ? 'selected' : ''}" data-kind="output" data-file="${f}"><span class="file-name">${f}</span><span class="pill ok">export</span></div>`).join('');
+
+      document.querySelectorAll('.file-item[data-file]').forEach(el => {
+        el.addEventListener('click', (ev) => {
+          if (ev.target.closest('.del-btn') || ev.target.closest('.clip-chk')) return;
+          selectMedia(el.dataset.kind, el.dataset.file);
+        });
+      });
+
+      document.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm(`Delete ${btn.dataset.file}?`)) return;
+          await api(`/api/reels/${encodeURIComponent(activeReel)}/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kind: btn.dataset.kind, filename: btn.dataset.file }),
+          });
+          await loadReel(activeReel);
+          toast(`Deleted ${btn.dataset.file}`, 'ok');
+        });
+      });
+    }
+
+    function selectMedia(kind, file) {
+      activeKind = kind;
+      activeFile = file;
+      document.getElementById('active-file-pill').textContent = `${kind}/${file}`;
+      const vid = document.getElementById('preview-video');
+      const empty = document.getElementById('empty-preview');
+      vid.src = `${API_BASE}/api/reels/${encodeURIComponent(activeReel)}/file/${kind}/${encodeURIComponent(file)}`;
+      vid.style.display = 'block';
+      empty.style.display = 'none';
+      loadReel(activeReel);
+    }
+
+    async function refreshQueueAndHealth() {
+      const [status, queue, receipts] = await Promise.all([
+        api('/api/status'),
+        api('/api/queue'),
+        api('/api/receipts'),
+      ]);
+      document.getElementById('health-pill').textContent =
+        `ffmpeg:${status.health.has_ffmpeg ? 'ok' : 'no'} · stale:${status.health.stale_sessions}`;
+      document.getElementById('q-count').textContent = queue.length;
+      document.getElementById('r-count').textContent = receipts.length;
+
+      document.getElementById('queue-list').innerHTML = queue.length
+        ? queue.map(j => `<div class="file-item"><span class="file-name">${j.clip_id} → ${j.campaign_id}</span><span class="pill">${j.account_id}</span></div>`).join('')
+        : '<div style="color:var(--text-muted);font-size:12px;">Queue empty.</div>';
+
+      document.getElementById('receipts-list').innerHTML = receipts.slice(0, 6).map(r =>
+        `<div class="file-item"><span class="file-name">${r.clip_id}</span><span class="pill ok">${r.status}</span></div>`
+      ).join('');
+    }
+
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['media', 'clips', 'info', 'campaigns'].forEach(t => {
+          document.getElementById(`tab-${t}`).style.display = t === btn.dataset.tab ? 'flex' : 'none';
+        });
+      });
+    });
+
+    document.querySelectorAll('.fps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fps-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        exportFps = Number(btn.dataset.fps);
+      });
+    });
+
+    document.querySelectorAll('.fit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fit-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        fitMode = btn.dataset.fit;
+        document.getElementById('frame-wrap').classList.toggle('fit', fitMode === 'fit');
+      });
+    });
+
+    document.getElementById('safe-zone-btn').addEventListener('click', (e) => {
+      e.target.classList.toggle('active');
+      document.getElementById('safe-zone').classList.toggle('show');
+    });
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+      const v = document.getElementById('preview-video');
+      if (v.src) v.paused ? v.play() : v.pause();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const v = document.getElementById('preview-video');
+      if (!v.src) return;
+      if (e.code === 'Space') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+      else if (e.code === 'Home') v.currentTime = 0;
+      else if (e.code === 'End') v.currentTime = v.duration || 0;
+      else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 1 / exportFps));
+      else if (e.code === 'ArrowRight') v.currentTime = v.currentTime + (e.shiftKey ? 1 : 1 / exportFps);
+    });
+
+    document.getElementById('reel-select').addEventListener('change', (e) => loadReel(e.target.value));
+
+    document.getElementById('new-reel-btn').addEventListener('click', async () => {
+      const name = prompt('New reel name:', `reel-${Date.now().toString().slice(-4)}`);
+      if (!name) return;
+      await api('/api/reels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      activeReel = name;
+      await refreshReels();
+      toast(`Created reel ${name}`, 'ok');
+    });
+
+    document.getElementById('export-btn').addEventListener('click', async () => {
+      if (!activeFile) return toast('Select a media/clip file first', 'err');
+      toast('Exporting 1080×1920 (-14 LUFS)...');
+      try {
+        const res = await api(`/api/reels/${encodeURIComponent(activeReel)}/export`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source_file: activeFile,
+            fps: exportFps,
+            fit_mode: fitMode,
+            burn_captions: document.getElementById('burn-captions-chk').checked,
+          }),
+        });
+        await loadReel(activeReel);
+        toast(`Exported ${res.output_file}`, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    document.getElementById('cleanup-btn').addEventListener('click', async () => {
+      if (!confirm('Remove copied media, clips, and transcripts? Exports stay.')) return;
+      const res = await api(`/api/reels/${encodeURIComponent(activeReel)}/cleanup`, { method: 'POST' });
+      await loadReel(activeReel);
+      toast(`Cleaned ${res.removed} file(s)`, 'ok');
+    });
+
+    document.getElementById('import-url-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = new FormData(e.target).get('url');
+      toast('Importing via yt-dlp...');
+      try {
+        await api(`/api/reels/${encodeURIComponent(activeReel)}/import-url`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        e.target.reset();
+        await loadReel(activeReel);
+        toast('Imported video into media/', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-upload-input');
+    async function uploadFile(file) {
+      if (!file) return;
+      toast(`Uploading ${file.name}...`);
+      const res = await fetch(`${API_BASE}/api/reels/${encodeURIComponent(activeReel)}/upload?filename=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        body: file,
+      });
+      if (!res.ok) return toast('Upload failed', 'err');
+      await loadReel(activeReel);
+      toast(`Uploaded ${file.name}`, 'ok');
+    }
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => uploadFile(fileInput.files[0]));
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.borderColor = 'var(--accent)'; });
+    dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = 'var(--border)'; });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = 'var(--border)';
+      uploadFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('save-brief-btn').addEventListener('click', async () => {
+      const brief_text = document.getElementById('brief-text').value;
+      await api(`/api/reels/${encodeURIComponent(activeReel)}/brief`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brief_text }),
+      });
+      toast('Saved campaign brief', 'ok');
+    });
+
+    document.getElementById('validate-brief-btn').addEventListener('click', async () => {
+      const report = await api('/api/validate-brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clip: {
+            clip_id: activeFile || 'preview',
+            caption: document.getElementById('chk-caption').value,
+            duration_secs: Math.max(1, Math.round(outSec - inSec)),
+            has_disclosure: true,
+            minutes_since_posted: 5,
+          },
+          brief: {
+            campaign_id: activeReel,
+            required_hashtags: document.getElementById('chk-tag').value ? [document.getElementById('chk-tag').value] : [],
+            required_mentions: document.getElementById('chk-mention').value ? [document.getElementById('chk-mention').value] : [],
+            requires_disclosure: true,
+            min_duration_secs: 15,
+            max_duration_secs: 60,
+            max_submit_delay_mins: 30,
+            remaining_budget_usd: 100.0,
+          },
+        }),
+      });
+      document.getElementById('brief-status').innerHTML = report.passed
+        ? '<span class="pill ok">PASS</span>'
+        : `<span class="pill err">FAIL: ${report.violations.join('; ')}</span>`;
+    });
+
+    document.getElementById('add-job-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await api('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clip_id: fd.get('clip_id'),
+          account_id: fd.get('account_id'),
+          campaign_id: fd.get('campaign_id'),
+          clip_url: fd.get('clip_url'),
+        }),
+      });
+      e.target.reset();
+      await refreshQueueAndHealth();
+      toast('Queued clip job', 'ok');
+    });
+
+    async function dispatch(dryRun) {
+      const res = await api('/api/dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dry_run: dryRun }),
+      });
+      await refreshQueueAndHealth();
+      toast(`Dispatched ${res.processed} job(s)`, 'ok');
+    }
+    document.getElementById('dispatch-dry-btn').addEventListener('click', () => dispatch(true));
+    document.getElementById('dispatch-live-btn').addEventListener('click', () => dispatch(false));
+
+    document.getElementById('zoom-in-btn').addEventListener('click', () => {
+      zoomPx = Math.min(240, Math.round(zoomPx * 1.25));
+      document.getElementById('zoom-val').textContent = zoomPx;
+    });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => {
+      zoomPx = Math.max(8, Math.round(zoomPx * 0.75));
+      document.getElementById('zoom-val').textContent = zoomPx;
+    });
+    document.getElementById('mark-in-btn').addEventListener('click', () => {
+      inSec = document.getElementById('preview-video').currentTime || 0;
+      document.getElementById('range-pill').textContent = `${inSec.toFixed(1)}s – ${outSec.toFixed(1)}s`;
+    });
+    document.getElementById('mark-out-btn').addEventListener('click', () => {
+      outSec = document.getElementById('preview-video').currentTime || 15;
+      document.getElementById('range-pill').textContent = `${inSec.toFixed(1)}s – ${outSec.toFixed(1)}s`;
+    });
+    document.getElementById('send-range-btn').addEventListener('click', () => {
+      document.querySelector('#add-job-form input[name="clip_id"]').value = `${activeReel}_${Math.round(inSec)}_${Math.round(outSec)}`;
+      document.querySelector('#add-job-form input[name="campaign_id"]').value = activeReel;
+      toast('Loaded range into queue form', 'ok');
+    });
+
+    document.getElementById('open-ref-btn').addEventListener('click', async () => {
+      const res = await api(`/api/reels/${encodeURIComponent(activeReel)}/open-reference`, { method: 'POST' });
+      toast(`Opened ${res.opened}`, 'ok');
+    });
+
+    document.getElementById('cut-clip-btn').addEventListener('click', async () => {
+      if (!activeFile || activeKind !== 'media') return toast('Select a source file from Media first', 'err');
+      toast(`Cutting ${inSec.toFixed(1)}s–${outSec.toFixed(1)}s...`);
+      try {
+        const res = await api(`/api/reels/${encodeURIComponent(activeReel)}/cut`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_file: activeFile, in_sec: inSec, out_sec: outSec }),
+        });
+        await loadReel(activeReel);
+        toast(`Created clip ${res.clip_file}`, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    document.getElementById('join-clips-btn').addEventListener('click', async () => {
+      const selected = Array.from(document.querySelectorAll('.clip-chk:checked')).map(c => c.value);
+      if (selected.length < 2) return toast('Tick at least 2 clips to join', 'err');
+      toast('Joining clips...');
+      try {
+        const res = await api(`/api/reels/${encodeURIComponent(activeReel)}/join`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clip_files: selected }),
+        });
+        await loadReel(activeReel);
+        toast(`Joined into ${res.clip_file}`, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    document.getElementById('transcribe-btn').addEventListener('click', async () => {
+      if (!activeFile || activeKind !== 'media') return toast('Select a source file from Media first', 'err');
+      toast('Transcribing audio...');
+      try {
+        const res = await api(`/api/reels/${encodeURIComponent(activeReel)}/transcribe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_file: activeFile }),
+        });
+        const firstLine = (res.srt || '').split('\n').filter(Boolean).slice(0, 3).join(' · ');
+        document.getElementById('track-captions').textContent = `CAPTIONS: ${firstLine || 'Done'}`;
+        toast('Transcript ready', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    document.getElementById('find-hooks-btn').addEventListener('click', async () => {
+      if (!activeFile || activeKind !== 'media') return toast('Select a source file from Media first', 'err');
+      const hooks = await api(`/api/reels/${encodeURIComponent(activeReel)}/highlights`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source_file: activeFile }),
+      });
+      const hList = document.getElementById('hooks-list');
+      if (!hooks.length) {
+        hList.innerHTML = '<div style="color:var(--text-muted);font-size:11px;">No .srt found — click Transcribe first.</div>';
+        return toast('No .srt transcript found — click Transcribe first', 'err');
+      }
+      hList.innerHTML = hooks.map((h, i) => `
+        <div class="file-item hook-item" data-start="${h.start_sec}" data-end="${h.end_sec}">
+          <span class="file-name">#${i + 1} ${h.start_sec}s–${h.end_sec}s · ${h.hook_preview}</span>
+          <span class="pill ok">${h.score}</span>
+        </div>
+      `).join('');
+      document.querySelectorAll('.hook-item').forEach(el => {
+        el.addEventListener('click', () => {
+          inSec = Number(el.dataset.start);
+          outSec = Number(el.dataset.end);
+          document.getElementById('range-pill').textContent = `${inSec.toFixed(1)}s – ${outSec.toFixed(1)}s`;
+          const v = document.getElementById('preview-video');
+          if (v.src) v.currentTime = inSec;
+        });
+      });
+      const top = hooks[0];
+      inSec = top.start_sec;
+      outSec = top.end_sec;
+      document.getElementById('range-pill').textContent = `${inSec.toFixed(1)}s – ${outSec.toFixed(1)}s (Score ${top.score})`;
+      const v = document.getElementById('preview-video');
+      if (v.src) v.currentTime = inSec;
+      toast(`Found ${hooks.length} hook(s); top ${top.start_sec}s–${top.end_sec}s`, 'ok');
+    });
+
+    function updateEstimator() {
+      const views = Number(document.getElementById('est-views').value) || 0;
+      const cpm = Number(document.getElementById('est-cpm').value) || 0;
+      const net = (views / 1000) * cpm * 0.90;
+      document.getElementById('est-net').textContent = `$${net.toFixed(2)} net`;
+    }
+    document.getElementById('est-views').addEventListener('input', updateEstimator);
+    document.getElementById('est-cpm').addEventListener('input', updateEstimator);
+
+    async function refreshCampaigns() {
+      const minCpm = document.getElementById('flt-cpm').value;
+      const plat = document.getElementById('flt-platform').value;
+      const qs = new URLSearchParams();
+      if (minCpm) qs.set('min_cpm', minCpm);
+      if (plat) qs.set('platform', plat);
+      const list = await api(`/api/campaigns?${qs.toString()}`);
+      const el = document.getElementById('campaigns-list');
+      if (!list.length) {
+        el.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">No campaigns tracked yet. Click Demo or Fetch.</div>';
+        return;
+      }
+      el.innerHTML = list.map(c => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12px;">${c.title}</strong>
+            <span class="pill ok">Score ${c.opportunity_score}</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">
+            $${c.reward_per_thousand_usd}/1K · Left $${c.budget_left_usd} · Burn +$${c.budget_spent_delta_usd}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">${c.rules_summary || ''}</div>
+          <button type="button" class="use-camp-btn" data-id="${c.id}" data-rules="${(c.rules_summary || '').replace(/"/g, '&quot;')}">Create Reel from Campaign</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.use-camp-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await api('/api/reels', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: btn.dataset.id }),
+          });
+          await api(`/api/reels/${encodeURIComponent(btn.dataset.id)}/brief`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ brief_text: btn.dataset.rules }),
+          });
+          activeReel = btn.dataset.id;
+          await refreshReels();
+          toast(`Switched to reel ${btn.dataset.id}`, 'ok');
+        });
+      });
+    }
+
+    document.getElementById('seed-campaigns-btn').addEventListener('click', async () => {
+      await api('/api/campaigns/seed', { method: 'POST' });
+      await refreshCampaigns();
+      toast('Loaded demo Content Rewards campaigns', 'ok');
+    });
+
+    document.getElementById('fetch-campaigns-btn').addEventListener('click', async () => {
+      toast('Fetching public Content Rewards directory...');
+      const res = await api('/api/campaigns/fetch', { method: 'POST' });
+      await refreshCampaigns();
+      toast(res.note, res.fetched ? 'ok' : '');
+    });
+
+    document.getElementById('flt-cpm').addEventListener('input', refreshCampaigns);
+    document.getElementById('flt-platform').addEventListener('input', refreshCampaigns);
+
+    refreshReels();
+    refreshQueueAndHealth();
+    refreshCampaigns();
+  </script>
+</body>
+</html>

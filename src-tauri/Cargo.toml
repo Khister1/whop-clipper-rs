@@ -1,0 +1,14 @@
+[package]
+name = "whop-clipper-app"
+version = "0.1.0"
+description = "Whop Clipper — Low-RAM Rust/Tauri v2 Desktop App for Content Rewards"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+whop-clipper = { path = ".." }

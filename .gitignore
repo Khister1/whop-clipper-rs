@@ -1,0 +1,13 @@
+/target/
+/src-tauri/target/
+/data/
+*.log
+*.crx
+*.bak
+*.sqlite
+*.db
+.env
+.env.*
+*.pem
+*.key
+credentials.json
